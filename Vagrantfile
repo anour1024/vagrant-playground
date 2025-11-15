@@ -18,18 +18,23 @@ Vagrant.configure("2") do |config|
     gitlab.vm.box = "generic/ubuntu2204"
     gitlab.vm.hostname = "gitlab.local"
 
-    # gitlab.vm.disk :disk, size: "30GB", primary: true
-    # gitlab.vm.disk :disk, size: "50GB", name: "gitlab_data"
+    # SSH configuration
+    # gitlab.ssh.disable_deprecated_algorithms = true
+
     gitlab.vm.provider "libvirt" do |libvirt|
-      libvirt.driver = "qemu"
+      libvirt.driver = "kvm"
       libvirt.cpus = 2
       libvirt.memory = 4096
+      # Configure CPU mode to match the host CPU for maximum performance
+      libvirt.cpu_mode = "host-passthrough"
+
       # The storage pool must exist prior to creating the disk
       # virsh -c qemu:///system
       # virsh # pool-define-as vagrant dir --target /data/vagrant
       # virsh # pool-start vagrant
       # virsh # pool-autostart vagrant
       libvirt.storage_pool_name = "vagrant"
+
       libvirt.storage :file, :size => '80G', :type => 'qcow2',
         :bus => 'virtio', :device => 'vdb', :name => 'gitlab_data'
     end
