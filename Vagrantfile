@@ -35,7 +35,7 @@ Vagrant.configure("2") do |config|
       libvirt.storage :file, :size => '80G', :type => 'qcow2',
         :bus => 'virtio', :device => 'vdb', :name => 'gitlab_data', allow_existing: true
     end
-    
+
     # Create a forwarded port mapping which allows access to a specific port
     # within the machine from a port on the host machine. In the example below,
     # accessing "localhost:8080" will access port 80 on the guest machine.
@@ -44,12 +44,15 @@ Vagrant.configure("2") do |config|
 
     # Create a private network, which allows host-only access to the machine
     # using a specific IP.
-    gitlab.vm.network :private_network, ip: "192.168.121.10", 
+    gitlab.vm.network :private_network, ip: "192.168.121.10",
       libvirt__netmask: "255.255.255.0",
-      libvirt__network_name: "vagrant-libvirt", 
+      libvirt__network_name: "vagrant-libvirt",
       libvirt__dhcp_enabled: true,
       auto_config: true
 
+    gitlab.vm.provision "ansible" do |ansible|
+      ansible.playbook = "provisioning/gitlab/configure-disks.yml"
+    end
     gitlab.vm.provision "ansible" do |ansible|
       ansible.playbook = "provisioning/gitlab/install-gitlab.yml"
     end

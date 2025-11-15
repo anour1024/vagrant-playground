@@ -34,7 +34,7 @@
       args:
         creates: /etc/apt/sources.list.d/gitlab_gitlab-ce.list
 
-    - name: Install GitLab package
+    - name: Install GitLab
       environment:
         EXTERNAL_URL: "{{ gitlab_external_url }}"
       ansible.builtin.apt:
