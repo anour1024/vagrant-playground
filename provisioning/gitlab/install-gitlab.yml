@@ -1,0 +1,43 @@
+---
+- name: Install GitLab
+  hosts: all
+  become: true
+  vars:
+    gitlab_external_url: "http://gitlab.local"
+    gitlab_package_url: "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh"
+    gitlab_package_name: "gitlab-ce"
+    gitlab_package_version: "18.5.2-ce.0"
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: true
+
+    - name: Install dependencies
+      ansible.builtin.apt:
+        name:
+          - curl
+          - openssh-server
+          - ca-certificates
+          - postfix
+        state: present
+        update_cache: true
+
+    - name: Download GitLab package repository script
+      ansible.builtin.get_url:
+        url: "{{ gitlab_package_url }}"
+        dest: /tmp/gitlab_install.sh
+        mode: '0755'
+
+    - name: Add GitLab package repository
+      ansible.builtin.command: /tmp/gitlab_install.sh
+      args:
+        creates: /etc/apt/sources.list.d/gitlab_gitlab-ce.list
+
+    - name: Install GitLab package
+      environment:
+        EXTERNAL_URL: "{{ gitlab_external_url }}"
+      ansible.builtin.apt:
+        name: "{{ gitlab_package_name }}={{ gitlab_package_version }}"
+        state: present
+        update_cache: true
