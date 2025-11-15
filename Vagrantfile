@@ -57,4 +57,42 @@ Vagrant.configure("2") do |config|
       ansible.playbook = "provisioning/gitlab/install-gitlab.yml"
     end
   end
+
+  config.vm.define "runner" do |runner|
+    runner.vm.box = "bento/ubuntu-24.04"
+    runner.vm.hostname = "runner.local"
+
+    # SSH configuration
+    # runner.ssh.disable_deprecated_algorithms = true
+
+    runner.vm.synced_folder ".", "/vagrant", disabled: true
+
+    runner.vm.provider "libvirt" do |libvirt|
+      libvirt.driver = "kvm"
+      libvirt.cpus = 2
+      libvirt.memory = 4096
+      # Configure CPU mode to match the host CPU for maximum performance
+      libvirt.cpu_mode = "host-passthrough"
+
+      # The storage pool must exist prior to creating the disk
+      # virsh -c qemu:///system
+      # virsh # pool-define-as vagrant dir --target /data/vagrant
+      # virsh # pool-start vagrant
+      # virsh # pool-autostart vagrant
+      libvirt.storage_pool_name = "vagrant-gitlab"
+      libvirt.storage :file, :size => '50G', :type => 'qcow2',
+        :bus => 'virtio', :device => 'vdb', :name => 'runner_data', allow_existing: true
+    end
+
+    # Create a private network, which allows host-only access to the machine
+    # using a specific IP.
+    runner.vm.network :private_network, ip: "192.168.121.11",
+      libvirt__network_name: "vagrant-libvirt",
+      auto_config: true
+
+    runner.vm.provision "ansible" do |ansible|
+      ansible.playbook = "provisioning/runner/configure-disks.yml"
+      ansible.limit = "all"
+    end
+  end
 end
