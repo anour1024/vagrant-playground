@@ -24,6 +24,3 @@ lint:
   image: registry.gitlab.com/pipeline-components/ansible-lint:latest
   script:
     - ansible-lint --show-relpath provisioning/
-  rules:
-    - changes:
-      - provisioning/

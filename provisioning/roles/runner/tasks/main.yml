@@ -1,0 +1,26 @@
+---
+- name: Install gitlab runner dependencies
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Download gitlab-runner binary
+  ansible.builtin.get_url:
+    url: "https://s3.dualstack.us-east-1.amazonaws.com/gitlab-runner-downloads/latest/binaries/gitlab-runner-linux-amd64"
+    dest: /usr/local/bin/gitlab-runner
+    mode: '0755'
+
+- name: Install gitlab-runner
+  ansible.builtin.command: >
+    /usr/local/bin/gitlab-runner install --user=gitlab-runner --working-directory=/home/gitlab-runner
+  args:
+    creates: /etc/systemd/system/gitlab-runner.service
+- name: Start and enable gitlab-runner service
+  ansible.builtin.command: >
+    /usr/local/bin/gitlab-runner start
+  args:
+    creates: /var/run/gitlab-runner.pid
