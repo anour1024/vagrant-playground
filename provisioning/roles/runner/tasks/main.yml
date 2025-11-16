@@ -19,8 +19,9 @@
     /usr/local/bin/gitlab-runner install --user=gitlab-runner --working-directory=/home/gitlab-runner
   args:
     creates: /etc/systemd/system/gitlab-runner.service
+
 - name: Start and enable gitlab-runner service
-  ansible.builtin.command: >
-    /usr/local/bin/gitlab-runner start
-  args:
-    creates: /var/run/gitlab-runner.pid
+  ansible.builtin.service:
+    name: gitlab-runner
+    state: started
+    enabled: true
