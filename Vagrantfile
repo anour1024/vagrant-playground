@@ -7,7 +7,7 @@
 # you're doing.
 Vagrant.configure("2") do |config|
   # Install the libvirt provider plugin
-  config.vagrant.plugins = ["vagrant-libvirt"]
+  config.vagrant.plugins = ["vagrant-libvirt", "vagrant-hosts"]
 
   config.vm.define "gitlab" do |gitlab|
     gitlab.vm.box = "bento/ubuntu-24.04"
@@ -35,7 +35,6 @@ Vagrant.configure("2") do |config|
       libvirt.storage :file, :size => '80G', :type => 'qcow2',
         :bus => 'virtio', :device => 'vdb', :name => 'gitlab_data', allow_existing: true
     end
-
     # Create a forwarded port mapping which allows access to a specific port
     # within the machine from a port on the host machine. In the example below,
     # accessing "localhost:8080" will access port 80 on the guest machine.
@@ -51,10 +50,7 @@ Vagrant.configure("2") do |config|
       auto_config: true
 
     gitlab.vm.provision "ansible" do |ansible|
-      ansible.playbook = "provisioning/gitlab/configure-disks.yml"
-    end
-    gitlab.vm.provision "ansible" do |ansible|
-      ansible.playbook = "provisioning/gitlab/install-gitlab.yml"
+      ansible.playbook = "provisioning/gitlab.yml"
     end
   end
 
@@ -84,6 +80,8 @@ Vagrant.configure("2") do |config|
         :bus => 'virtio', :device => 'vdb', :name => 'runner_data', allow_existing: true
     end
 
+    runner.vm.provision :hosts, :sync_hosts => true
+
     # Create a private network, which allows host-only access to the machine
     # using a specific IP.
     runner.vm.network :private_network, ip: "192.168.121.11",
@@ -91,7 +89,7 @@ Vagrant.configure("2") do |config|
       auto_config: true
 
     runner.vm.provision "ansible" do |ansible|
-      ansible.playbook = "provisioning/runner/configure-disks.yml"
+      ansible.playbook = "provisioning/runner.yml"
       ansible.limit = "all"
     end
   end

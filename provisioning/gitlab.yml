@@ -1,0 +1,9 @@
+---
+- name: Configure GitLab server
+  hosts: all
+  become: true
+  roles:
+    - role: disk_mount
+      vars:
+        disk_mount_path: /var/opt/gitlab
+    - role: gitlab

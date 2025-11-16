@@ -1,0 +1,5 @@
+---
+gitlab_external_url: "http://gitlab.local"
+gitlab_package_url: "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh"
+gitlab_package_name: "gitlab-ce"
+gitlab_package_version: "18.5.2-ce.0"

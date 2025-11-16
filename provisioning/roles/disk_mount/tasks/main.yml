@@ -1,0 +1,15 @@
+---
+- name: Ensure /dev/vdb is formatted with ext4
+  ansible.builtin.command: >
+    mkfs.ext4 /dev/vdb
+  args:
+    creates: /dev/vdb1
+  when: ansible_facts['mounts'] | selectattr('device', 'equalto', '/dev/vdb') | list | length == 0
+
+- name: Create mount point
+  ansible.posix.mount:
+    path: "{{ disk_mount_path }}"
+    src: /dev/vdb
+    state: mounted
+    fstype: ext4
+    opts: "defaults,nofail"

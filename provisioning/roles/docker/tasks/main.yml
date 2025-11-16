@@ -1,0 +1,42 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: true
+
+- name: Install dependencies
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+    state: present
+
+- name: Get docker convenience script
+  ansible.builtin.get_url:
+    url: "https://get.docker.com/"
+    dest: /tmp/get-docker.sh
+    mode: '0755'
+
+- name: Run docker convenience script
+  ansible.builtin.command: /tmp/get-docker.sh
+  args:
+    creates: /usr/bin/docker
+
+- name: Create gitlab-runner user
+  ansible.builtin.user:
+    name: gitlab-runner
+    system: true
+    shell: /bin/bash
+    create_home: true
+    groups:
+      - docker
+    append: true
+
+- name: Check if reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: docker_reboot_required
+
+- name: Reboot the server if required
+  ansible.builtin.reboot:
+  when: docker_reboot_required.stat.exists

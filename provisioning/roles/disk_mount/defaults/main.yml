@@ -1,0 +1,3 @@
+---
+# Default mount path (can be overridden)
+disk_mount_path: /mnt/data
