@@ -23,6 +23,11 @@ lint:
   stage: lint
   image: registry.gitlab.com/pipeline-components/ansible-lint:latest
   script:
-    - ansible-lint --show-relpath provisioning/
+    - ansible-lint -f codeclimate --show-relpath provisioning/ > codequality-report.json
   tags:
     - vagrant
+  artifacts:
+    when: always
+    expire_in: "30 days"
+    reports:
+      codequality: codequality-report.json
