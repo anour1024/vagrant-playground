@@ -1,0 +1,45 @@
+---
+- name: Create SSL directory
+  ansible.builtin.file:
+    path: /etc/gitlab/ssl
+    state: directory
+    mode: '0755'
+
+- name: Generate Key and CSR for GitLab
+  community.crypto.openssl_privatekey:
+    path: /etc/gitlab/ssl/{{ tls_domain_name }}.key
+    mode: '0600'
+    size: 4096
+
+- name: Generate CSR for GitLab
+  community.crypto.openssl_csr:
+    path: /etc/gitlab/ssl/{{ tls_domain_name }}.csr
+    privatekey_path: /etc/gitlab/ssl/{{ tls_domain_name }}.key
+    common_name: "{{ tls_domain_name }}"
+    country_name: DE
+    state_or_province_name: Hamburg
+    locality_name: Hamburg
+    organization_name: Local Testing
+    organizational_unit_name: DevOps
+
+- name: Fetch the csr file for signing
+  ansible.builtin.fetch:
+    src: /etc/gitlab/ssl/{{ tls_domain_name }}.csr
+    dest: ~/certs/
+    flat: true
+
+- name: Sign the CSR with local CA
+  delegate_to: localhost
+  become: false
+  community.crypto.x509_certificate:
+    path: ~/certs/{{ tls_domain_name }}.crt
+    csr_path: ~/certs/{{ tls_domain_name }}.csr
+    provider: ownca
+    ownca_path: ~/certs/ca/myCA.pem
+    ownca_privatekey_path: ~/certs/ca/myCA.key
+
+- name: Copy signed certificate back to GitLab server
+  ansible.builtin.copy:
+    src: ~/certs/{{ tls_domain_name }}.crt
+    dest: /etc/gitlab/ssl/{{ tls_domain_name }}.crt
+    mode: '0644'
