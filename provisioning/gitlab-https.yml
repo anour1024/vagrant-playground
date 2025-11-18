@@ -2,11 +2,16 @@
 - name: Configure GitLab server
   hosts: gitlab_https
   become: true
+  vars:
+    domain_name: "secure.gitlab.local"
   roles:
     - role: disk_mount
       vars:
         disk_mount_path: /var/opt/gitlab
-    - role: ssl
+    - role: tls
+      vars:
+        tls_domain_name: "{{ domain_name }}"
     - role: gitlab
       vars:
-        gitlab_external_url: "https://gitlab.secure.local"
+        gitlab_domain_name: "{{ domain_name }}"
+        gitlab_tls_enabled: true

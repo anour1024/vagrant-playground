@@ -27,8 +27,41 @@
 
 - name: Install GitLab
   environment:
-    EXTERNAL_URL: "{{ gitlab_external_url }}"
+    EXTERNAL_URL: "http://{{ gitlab_domain_name }}"
   ansible.builtin.apt:
     name: "{{ gitlab_package_name }}={{ gitlab_package_version }}"
     state: present
     update_cache: true
+
+- name: Replace external_url with HTTPS if TLS is enabled
+  when: gitlab_tls_enabled
+  ansible.builtin.lineinfile:
+    path: /etc/gitlab/gitlab.rb
+    search_string: 'external_url ''http://{{ gitlab_domain_name }}'''
+    line: 'external_url ''https://{{ gitlab_domain_name }}'''
+    state: present
+    backup: true
+
+- name: Disable Let's Encrypt integration if TLS is enabled
+  when: gitlab_tls_enabled
+  ansible.builtin.lineinfile:
+    path: /etc/gitlab/gitlab.rb
+    search_string: 'letsencrypt[''enable''] = nil'
+    line: 'letsencrypt[''enable''] = false'
+    state: present
+    backup: true
+
+- name: Enable HTTP to HTTPS redirection if TLS is enabled
+  when: gitlab_tls_enabled
+  ansible.builtin.lineinfile:
+    path: /etc/gitlab/gitlab.rb
+    search_string: 'nginx[''redirect_http_to_https''] = false'
+    line: 'nginx[''redirect_http_to_https''] = true'
+    state: present
+    backup: true
+
+- name: Reconfigure GitLab
+  when: gitlab_tls_enabled
+  ansible.builtin.command: gitlab-ctl reconfigure
+  args:
+    creates: /var/opt/gitlab/.gitlab_reconfigured
