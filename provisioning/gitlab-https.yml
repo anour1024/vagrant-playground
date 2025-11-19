@@ -1,9 +1,9 @@
 ---
 - name: Configure GitLab server
-  hosts: gitlab_https
+  hosts: gitlab
   become: true
   vars:
-    domain_name: "secure.gitlab.local"
+    domain_name: "gitlab.local"
   roles:
     - role: disk_mount
       vars:

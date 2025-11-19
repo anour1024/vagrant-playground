@@ -8,6 +8,19 @@
     state: present
     update_cache: true
 
+- name: Add root CA certificate if TLS is used
+  when: runner_use_tls
+  ansible.builtin.copy:
+    src: ~/certs/ca/myCA.pem
+    dest: /usr/local/share/ca-certificates/myCA.crt
+    mode: '0644'
+
+- name: Update CA certificates
+  when: runner_use_tls
+  ansible.builtin.command: update-ca-certificates
+  args:
+    creates: /etc/ssl/certs/myCA.pem
+
 - name: Download gitlab-runner binary
   ansible.builtin.get_url:
     url: "https://s3.dualstack.us-east-1.amazonaws.com/gitlab-runner-downloads/latest/binaries/gitlab-runner-linux-amd64"
