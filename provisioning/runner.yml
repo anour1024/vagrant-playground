@@ -8,3 +8,5 @@
         disk_mount_path: /var/lib/docker
     - role: docker
     - role: runner
+      vars:
+        runner_use_tls: true
